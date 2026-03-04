@@ -1,6 +1,6 @@
 # New Ukraine Daily
 
-SEO-focused Next.js publishing stack for `newukrainedaily.com` with separate `/news` and `/blog` sections, protected cron endpoints, Leonardo webhook handling, and Vercel deployment scaffolding.
+SEO-focused Next.js publishing stack for `www.newukrainedaily.com` with separate `/news` and `/blog` sections, protected cron endpoints, Leonardo webhook handling, and Vercel deployment scaffolding.
 
 ## Stack
 
@@ -116,16 +116,16 @@ Stop it with `Ctrl+C`.
 
 1. Import `https://github.com/asdkaasdka1/newukrainedaily.com` into Vercel under team `asdkaasdka1s-projects`.
 2. Add the environment variables from `.env.example` in `Project Settings -> Environment Variables`.
-3. Set `PUBLIC_BASE_URL=https://newukrainedaily.com`.
+3. Set `PUBLIC_BASE_URL=https://www.newukrainedaily.com`.
 4. Deploy the project.
-5. Review scheduled jobs in `Project Settings -> Cron Jobs` and execution logs in the `Functions` / runtime logs view. The default Vercel config schedules `fetch-news`, `rewrite-news`, `generate-images`, and `publish` in sequence.
+5. Review scheduled jobs in `Project Settings -> Cron Jobs` and execution logs in the `Functions` / runtime logs view. The default Vercel config schedules `tick` and `fetch-news`.
 
 ## Production environment
 
 Set these variables in Vercel and in your local `.env.local` when testing production integrations:
 
 ```bash
-PUBLIC_BASE_URL=https://newukrainedaily.com
+PUBLIC_BASE_URL=https://www.newukrainedaily.com
 CRON_SECRET=
 DATABASE_URL=
 SUPABASE_DATABASE_URL=
@@ -181,6 +181,27 @@ AUTOPOST_DRY_RUN=true
 6. Run `supabase/harden_rls.sql` if the database already exists and you want to lock down browser-facing Supabase access without recreating the schema.
 7. Verify the tables in Table Editor: `sources`, `news_raw`, `news_items`, `blog_posts`, `topics`, `jobs`, `news_images`.
 
+## Content checks
+
+If the live site is empty, verify these queries in Supabase SQL Editor:
+
+```sql
+select count(*) as sources_count from public.sources;
+select count(*) as news_raw_count from public.news_raw;
+select count(*) as news_items_count from public.news_items;
+select count(*) as published_news_count from public.news_items where status = 'published';
+select count(*) as jobs_count from public.jobs;
+```
+
+Expected minimums for a non-empty site:
+
+- `sources_count > 0`
+- `news_raw_count > 0`
+- `news_items_count > 0`
+- `published_news_count > 0`
+
+If `published_news_count = 0`, the public site will render without articles even when the app itself is healthy.
+
 ## Supabase security
 
 - The app reads and writes through the server using `DATABASE_URL`, not through a browser Supabase client.
@@ -198,18 +219,18 @@ Target Supabase project:
 
 Target production domain:
 
-- `https://newukrainedaily.com`
+- `https://www.newukrainedaily.com`
 
 Recommended deployment flow:
 
 1. Add `newukrainedaily.com` and `www.newukrainedaily.com` to the Vercel project domains.
 2. In Cloudflare DNS for `newukrainedaily.com`, create the exact DNS records Vercel shows for the project.
-3. Keep `PUBLIC_BASE_URL=https://newukrainedaily.com`.
+3. Keep `PUBLIC_BASE_URL=https://www.newukrainedaily.com`.
 4. After DNS propagation, confirm:
-   - `https://newukrainedaily.com/robots.txt`
-   - `https://newukrainedaily.com/sitemap.xml`
-   - `https://newukrainedaily.com/feed.xml`
-   - `https://newukrainedaily.com/blog/feed.xml`
+   - `https://www.newukrainedaily.com/robots.txt`
+   - `https://www.newukrainedaily.com/sitemap.xml`
+   - `https://www.newukrainedaily.com/feed.xml`
+   - `https://www.newukrainedaily.com/blog/feed.xml`
 
 Current Cloudflare zone:
 
